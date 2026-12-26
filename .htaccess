@@ -1,0 +1,45 @@
+Options -Indexes
+ErrorDocument 404 /404.html
+AddDefaultCharset utf-8
+<IfModule mod_dir.c>
+DirectorySlash Off
+</IfModule>
+RewriteEngine On
+RewriteRule ^(\.git|README\.md) - [F,L]
+# https + www, samo za pravi domen
+RewriteCond %{HTTP_HOST} ^biserimudrosti\.com$ [NC]
+RewriteRule ^ https://www.biserimudrosti.com%{REQUEST_URI} [R=301,L]
+RewriteCond %{HTTP_HOST} ^www\.biserimudrosti\.com$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^ https://www.biserimudrosti.com%{REQUEST_URI} [R=301,L]
+# stare Joomla adrese
+RewriteRule ^index\.php$ / [R=301,L,QSD]
+RewriteRule ^pocetna/?$ / [R=301,L]
+RewriteRule ^search/?$ /pretraga [R=301,L]
+RewriteRule ^razno/(radost|zen-pouke|biseri-mudrosti)/?$ / [R=302,L]
+RewriteRule ^misli\-velikih\-ljudi/savremena\-mudrost/rabindranat\-tagore\-/?$ /misli-velikih-ljudi/savremena-mudrost/rabindranat-tagore [R=301,L]
+RewriteRule ^misli\-velikih\-ljudi/stari\-mudraci/diogen\-/?$ /misli-velikih-ljudi/stari-mudraci/diogen [R=301,L]
+RewriteRule ^misli\-velikih\-ljudi/savremena\-mudrost/\-ruso\-3/?$ /misli-velikih-ljudi/savremena-mudrost/ruso-3 [R=301,L]
+RewriteRule ^misli\-velikih\-ljudi/savremena\-mudrost/\-sri\-cinmoj\-4/?$ /misli-velikih-ljudi/savremena-mudrost/sri-cinmoj-4 [R=301,L]
+RewriteRule ^misli\-velikih\-ljudi/savremena\-mudrost/\-paskal/?$ /misli-velikih-ljudi/savremena-mudrost/paskal [R=301,L]
+RewriteRule ^misli\-velikih\-ljudi/savremena\-mudrost/efraim\-kison\-/?$ /misli-velikih-ljudi/savremena-mudrost/efraim-kison [R=301,L]
+RewriteRule ^misli\-velikih\-ljudi/stari\-mudraci/srpska\-poslovica\-5\-/?$ /misli-velikih-ljudi/stari-mudraci/srpska-poslovica-5 [R=301,L]
+RewriteRule ^site/([^/]+)/\1/(.+?)(\.html)?$ /$1/$2 [R=301,L]
+RewriteRule ^site/(.+?)(\.html)?$ /$1 [R=301,L]
+RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
+RewriteRule ^(.+)\.html$ /$1 [R=301,L]
+# na statickom sajtu nema PHP-a
+RewriteRule \.(php\d?|phtml|phar)$ - [F,L,NC]
+# adrese bez kose crte, kao na starom sajtu
+RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
+RewriteRule ^(.+?)/?$ /$1/index.html [L]
+<IfModule mod_headers.c>
+Header set X-Content-Type-Options nosniff
+Header set Referrer-Policy strict-origin-when-cross-origin
+</IfModule>
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType font/woff2 "access plus 1 year"
+ExpiresByType text/css "access plus 1 day"
+</IfModule>
